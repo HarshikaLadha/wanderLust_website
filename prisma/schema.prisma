@@ -1,0 +1,39 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id        String   @id @default(uuid())
+  name      String?
+  email     String   @unique
+  password  String
+  createdAt DateTime @default(now())
+  trips     Trip[]
+}
+
+model Trip {
+  id                 String     @id @default(uuid())
+  userId             String
+  user               User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  destination        String
+  budget             Float
+  currency           String     @default("USD")
+  startDate          DateTime
+  endDate            DateTime
+  preferences        String     // Stored as JSON string
+  itinerary          String     // Stored as JSON string
+  status             TripStatus @default(DRAFT)
+  totalEstimatedCost Float
+}
+
+enum TripStatus {
+  DRAFT
+  FINALIZED
+}
